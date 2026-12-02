@@ -1,16 +1,19 @@
-const CACHE = 'tsuzukeru-v3';
+const CACHE = 'tsuzukeru-v4';
 const CORE = ['./', './index.html', './manifest.json'];
-const CDN = [
-  'https://cdn.jsdelivr.net/npm/dexie@4/dist/dexie.min.js',
-  'https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js',
+const OPTIONAL = [
+  'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js',
+  'https://cdn.jsdelivr.net/npm/lucide@1.86.0/dist/umd/lucide.min.js',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
 ];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(CORE);
-    // ライブラリも先に保存（失敗してもインストールは続ける）
-    await Promise.all(CDN.map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {})));
+    // ライブラリとアイコンも先に保存（失敗してもインストールは続ける）
+    await Promise.all(OPTIONAL.map(u => fetch(u).then(r => r.ok && c.put(u, r)).catch(() => {})));
     await self.skipWaiting();
   })());
 });

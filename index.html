@@ -11,9 +11,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="つづける">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>つづける</title>
-<script src="https://cdn.jsdelivr.net/npm/dexie@4/dist/dexie.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.86.0/dist/umd/lucide.min.js"></script>
 <style>
 :root{
   --bg:#0F1115;--surface:#181B21;--surface-2:#22262E;--border:#2C313A;
@@ -168,6 +169,8 @@ const DAY_START_HOUR = 3;                 // 1日の区切り（午前3時）
 const MILESTONES = [7, 14, 30, 50, 100];  // 演出が出る連続日数
 const COLORS = {blue:'#60A5FA', green:'#34D399', amber:'#FBBF24', pink:'#F472B6', purple:'#A78BFA', cyan:'#22D3EE'};
 const ICONS = ['dumbbell','book-open','footprints','brain','pen-line','music','droplet','moon','bike','languages','sparkles','heart'];
+// Lucide v1 で名前が変わったアイコンの読み替え（保存データはそのまま）
+const ICON_FIX = {'bike':'person-cycling', 'music':'eighth-notes', 'trash-2':'trash'};
 const WD = ['日','月','火','水','木','金','土'];
 const SEASON = {1:['🎍','お正月'],2:['👹','節分'],3:['🎎','ひな祭り'],4:['🌸','お花見'],5:['🎏','こどもの日'],6:['☔','梅雨'],
   7:['🎋','七夕'],8:['🎆','花火'],9:['🎑','お月見'],10:['🎃','ハロウィン'],11:['🍁','紅葉'],12:['🎄','クリスマス']};
@@ -243,7 +246,7 @@ async function restore(h, date, prev) {
 /* ===== 描画 ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ic = n => `<i data-lucide="${n}"></i>`;
+const ic = n => `<i data-lucide="${ICON_FIX[n] || n}"></i>`;
 const icons = () => window.lucide && lucide.createIcons();
 let renderedDay = null;
 
@@ -357,7 +360,7 @@ function openRecordSheet(id) {
       <button class="btn primary" id="saveDone">${ic('check')}完了として保存</button>
       <div class="row">
         <button class="btn" id="rest">${ic('moon')}休息日にする</button>
-        ${r ? `<button class="btn danger" id="clear">${ic('trash-2')}記録を消す</button>` : ''}
+        ${r ? `<button class="btn danger" id="clear">${ic('trash')}記録を消す</button>` : ''}
       </div>
       <button class="btn" id="edit">${ic('pencil')}習慣を編集</button>
     </div>`, p => {
@@ -487,3 +490,4 @@ document.querySelectorAll('nav [data-soon]').forEach(b => b.onclick = () => show
 </script>
 </body>
 </html>
+
