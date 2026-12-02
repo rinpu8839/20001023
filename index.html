@@ -40,6 +40,11 @@ header{padding:8px 0 16px}
 .banner{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:14px;
   background:rgba(52,211,153,.12);color:var(--success);font-weight:600}
 .banner svg{width:20px;height:20px;flex:none}
+.notice{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border-radius:12px;margin-bottom:12px;font-size:14px;
+  background:var(--surface-2);border:1px solid var(--border)}
+.notice svg{width:18px;height:18px;flex:none;color:var(--text-muted)}
+.notice span{flex:1}
+.notice button{color:var(--primary);font-weight:600;min-height:44px;padding:0 10px;flex:none}
 
 /* 習慣カード */
 .list{display:flex;flex-direction:column;gap:12px}
@@ -80,11 +85,73 @@ header{padding:8px 0 16px}
 .add svg{width:18px;height:18px}
 .hint{text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px}
 
+/* 履歴 */
+.box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.hab-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.hab-tabs::-webkit-scrollbar{display:none}
+.hab-tab{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--border);
+  background:var(--surface);color:var(--text-muted);white-space:nowrap;flex:none}
+.hab-tab svg{width:18px;height:18px;color:var(--c)}
+.hab-tab[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#0B1220;font-weight:700}
+.hab-tab[aria-pressed="true"] svg{color:#0B1220}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.st{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px}
+.st .sl{display:block;font-size:12px;color:var(--text-muted)}
+.st b{font-size:22px;font-weight:700}
+.st small{font-size:13px;font-weight:600;margin-left:2px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-title{text-align:center}
+.cal-title b{display:block;font-size:17px}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--primary);flex:none}
+.icon-btn svg{width:24px;height:24px}
+.icon-btn:disabled{color:var(--text-muted);opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wh{text-align:center;font-size:11px;color:var(--text-muted);padding:2px 0 4px}
+.cd{position:relative;min-height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted)}
+.cd .dn{font-size:11px;line-height:1}
+.cd b{font-size:16px;line-height:18px;height:18px;font-weight:800}
+.cd.done{background:var(--success);border-color:var(--success);color:#06281C}
+.cd.miss{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.45);color:var(--danger)}
+.cd.rest{background:rgba(100,116,139,.3);border-color:rgba(100,116,139,.6);color:#CBD5E1}
+.cd.off{background:transparent}
+.cd.pending{background:transparent;border:1.5px dashed var(--text-muted);color:var(--text)}
+.cd.future{background:transparent;border-style:dashed;opacity:.35}
+.cd.before{background:transparent;border-color:transparent;opacity:.25}
+.cd.today{outline:2px solid var(--text);outline-offset:1px}
+.cd.memo::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.cd.mini{display:grid;place-items:center;min-height:0;width:18px;height:18px;border-radius:5px;font-size:12px;font-weight:800;font-style:normal}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--text-muted)}
+.lg{display:flex;align-items:center;gap:5px}
+.wr{display:grid;grid-template-columns:18px 1fr auto 38px;align-items:center;gap:10px;min-height:30px;font-size:13px}
+.wl{font-weight:600}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--success);border-radius:inherit}
+.wv{color:var(--text-muted)}
+.wp{text-align:right;font-weight:700}
+.hm-wrap{display:flex;gap:6px}
+.hm-days{display:grid;grid-template-rows:14px repeat(7,11px);row-gap:3px;font-size:9px;line-height:11px;color:var(--text-muted);flex:none}
+.hm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;min-width:0}
+.hm-months{display:grid;grid-template-columns:repeat(52,11px);column-gap:3px;height:14px;font-size:9px;line-height:14px;color:var(--text-muted)}
+.hm-months span{white-space:nowrap}
+.hm-grid{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;margin-top:3px}
+.hm{display:grid;place-items:center;width:11px;height:11px;border-radius:3px}
+.hm.done{background:var(--success)}
+.hm.miss{border:1.5px solid var(--danger)}
+.hm.rest{background:var(--rest)}
+.hm.rest::after{content:"";width:6px;height:1.5px;border-radius:1px;background:#E2E8F0}
+.hm.off::after{content:"";width:3px;height:3px;border-radius:50%;background:var(--text-muted);opacity:.6}
+.hm.pending{border:1.5px dashed var(--text-muted)}
+.hm.today{outline:1.5px solid var(--text);outline-offset:1px}
+.arc{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.arc .name{flex:1;min-width:0}
+.arc .btn{width:auto;padding:0 14px;flex:none}
+
 /* タブバー */
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;z-index:10;
   background:rgba(15,17,21,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--border);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--text-muted);min-width:72px;min-height:48px}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--text-muted);min-width:96px;min-height:48px}
 nav button[aria-current]{color:var(--primary)}
 nav svg{width:22px;height:22px}
 
@@ -182,9 +249,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline
 <main id="app"></main>
 
 <nav aria-label="メイン">
-  <button aria-current="page"><i data-lucide="circle-check"></i>今日</button>
-  <button data-soon="履歴"><i data-lucide="calendar-days"></i>履歴</button>
-  <button data-soon="設定"><i data-lucide="settings"></i>設定</button>
+  <button data-view="today" aria-current="page"><i data-lucide="circle-check"></i>今日</button>
+  <button data-view="history"><i data-lucide="calendar-days"></i>履歴</button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -195,6 +261,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline
 /* ===== 設定 ===== */
 const DAY_START_HOUR = 3;                 // 1日の区切り（午前3時）
 const MILESTONES = [7, 14, 30, 50, 100];  // 演出が出る連続日数
+const BACKUP_REMIND_DAYS = 7;             // バックアップのお知らせを出すまでの日数
+const LB_KEY = 'tsuzukeru.lastBackup';    // 最後にバックアップした日時の保存場所
 const COLORS = {blue:'#60A5FA', green:'#34D399', amber:'#FBBF24', pink:'#F472B6', purple:'#A78BFA', cyan:'#22D3EE'};
 const COLOR_NAMES = {blue:'青', green:'緑', amber:'黄', pink:'ピンク', purple:'紫', cyan:'水色'};
 const ICONS = ['dumbbell','book-open','footprints','brain','pen-line','music','droplet','moon','bike','languages','sparkles','heart'];
@@ -218,15 +286,18 @@ const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); ret
 const weekday = k => parseKey(k).getDay();
 const logicalToday = () => keyOf(new Date(Date.now() - DAY_START_HOUR*3600e3));
 const fmtDate = k => { const d = parseKey(k); return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`; };
+const shiftMonth = (ym, n) => { const [y,m] = ym.split('-').map(Number); const d = new Date(y, m-1+n, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
 
 /* ===== 状態 ===== */
-const state = { habits: [], recs: new Map() };
+const state = { habits: [], archived: [], recs: new Map(), view: 'today', histId: null, histMonth: null };
 const recsOf = id => state.recs.get(id) || new Map();
 const getMap = id => { if (!state.recs.has(id)) state.recs.set(id, new Map()); return state.recs.get(id); };
 const findHabit = id => state.habits.find(h => h.id === id);
 
 async function load() {
-  state.habits = (await db.habits.toArray()).filter(h => !h.archivedAt).sort((a,b) => (a.order||0) - (b.order||0));
+  const all = await db.habits.toArray();
+  state.habits = all.filter(h => !h.archivedAt).sort((a,b) => (a.order||0) - (b.order||0));
+  state.archived = all.filter(h => h.archivedAt).sort((a,b) => b.archivedAt - a.archivedAt);
   state.recs = new Map();
   for (const r of await db.records.toArray()) getMap(r.habitId).set(r.date, r);
 }
@@ -248,6 +319,32 @@ function streak(h, today) {
   return n;
 }
 
+function bestStreak(h, today) {
+  const m = recsOf(h.id); let cur = 0, best = 0;
+  for (let k = h.schedules[0].from; k <= today; k = addDays(k, 1)) {
+    if (!isScheduled(h, k)) continue;
+    const st = m.get(k)?.status;
+    if (st === 'done') { cur++; if (cur > best) best = cur; }
+    else if (st === 'rest' || k === today) continue;
+    else cur = 0;
+  }
+  return best;
+}
+
+// 期間内の「予定のあった日」の集計（今日の未記録は数えない）
+function stats(h, from, to, today) {
+  const s = { sched: 0, done: 0, rest: 0 }, start = h.schedules[0].from;
+  const a = from < start ? start : from, b = to > today ? today : to;
+  for (let k = a; k <= b; k = addDays(k, 1)) {
+    if (!isScheduled(h, k)) continue;
+    const st = recsOf(h.id).get(k)?.status;
+    if (k === today && !st) continue;
+    s.sched++;
+    if (st === 'done') s.done++; else if (st === 'rest') s.rest++;
+  }
+  return s;
+}
+
 function dayState(h, k, today) {
   if (k < h.schedules[0].from) return 'before';
   const st = recsOf(h.id).get(k)?.status;
@@ -255,7 +352,10 @@ function dayState(h, k, today) {
   if (!isScheduled(h, k)) return 'off';
   return k === today ? 'pending' : 'miss';
 }
+const calState = (h, k, today) => k > today ? 'future' : dayState(h, k, today);
 const MARK = {done:'✓', rest:'−', miss:'×', off:'', pending:'', before:''};
+const CAL_MARK = {done:'✓', rest:'−', miss:'×', off:'·', pending:'', before:'', future:''};
+const STATE_LABEL = {done:'達成', rest:'休息', miss:'未達成', off:'予定なし', pending:'未記録', before:'開始前', future:'未来'};
 
 /* ===== 記録の書き込み ===== */
 async function setRecord(h, date, patch) {
@@ -279,6 +379,19 @@ const ic = n => `<i data-lucide="${ICON_FIX[n] || n}"></i>`;
 const icons = () => window.lucide && lucide.createIcons();
 let renderedDay = null;
 
+function render() {
+  renderedDay = logicalToday();
+  document.querySelectorAll('nav [data-view]').forEach(b => {
+    if (b.dataset.view === state.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (state.view === 'history') renderHistory(); else renderToday();
+  icons();
+  if (state.view === 'history') {
+    const hs = $('.hm-scroll'); if (hs) hs.scrollLeft = hs.scrollWidth;
+    $('.hab-tab[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+}
+
 function cardHTML(h, today, scheduled) {
   const r = recsOf(h.id).get(today), st = r?.status || '';
   const c = COLORS[h.color] || COLORS.blue;
@@ -300,13 +413,15 @@ function cardHTML(h, today, scheduled) {
   </div>`;
 }
 
-function render() {
-  const today = logicalToday(); renderedDay = today;
+function renderToday() {
+  const today = logicalToday();
   const sched = state.habits.filter(h => isScheduled(h, today));
   const off = state.habits.filter(h => !isScheduled(h, today));
   const fin = sched.filter(h => ['done','rest'].includes(recsOf(h.id).get(today)?.status)).length;
   const complete = sched.length > 0 && fin === sched.length;
   const [emoji, label] = SEASON[parseKey(today).getMonth() + 1];
+  const due = backupDue();
+  const notice = due ? `<div class="notice">${ic('download')}<span>${lastBackup() ? `最後のバックアップから${due}日たちました` : 'まだバックアップしていません'}</span><button id="backupNow">書き出す</button></div>` : '';
 
   $('#app').innerHTML = `
     <header>
@@ -314,12 +429,142 @@ function render() {
       <p class="sub tnum">${sched.length ? `予定 ${sched.length}件中 ${fin}件 完了` : '今日の予定はありません'}</p>
       ${sched.length ? `<div class="progress"><i style="width:${fin / sched.length * 100}%"></i></div>` : ''}
     </header>
+    ${notice}
     ${complete ? `<div class="banner">${ic('party-popper')}今日はコンプリート</div>` : ''}
     <div class="list">${sched.map(h => cardHTML(h, today, true)).join('')}</div>
     ${off.length ? `<p class="sec">今日は予定なし</p><div class="list">${off.map(h => cardHTML(h, today, false)).join('')}</div>` : ''}
     <button class="add" id="add">${ic('plus')}習慣を追加</button>
     <p class="hint">タップで完了 ・ 長押しで量・メモ・休息日</p>`;
-  icons();
+}
+
+const rateText = s => { const den = s.sched - s.rest; return den ? `達成 ${den}回中${s.done}回（${Math.round(s.done / den * 100)}%）` : '予定はまだありません'; };
+
+function renderHistory() {
+  const today = logicalToday();
+  const head = '<header><h1 class="date">履歴</h1></header>';
+  if (!state.habits.length) {
+    $('#app').innerHTML = `${head}<p class="muted">習慣がありません。「今日」の画面から追加してください。</p>${dataHTML()}`;
+    return;
+  }
+  if (!findHabit(state.histId)) state.histId = state.habits[0].id;
+  const h = findHabit(state.histId), start = h.schedules[0].from, m0 = recsOf(h.id);
+  const curM = today.slice(0, 7), startM = start.slice(0, 7);
+  if (!state.histMonth || state.histMonth > curM) state.histMonth = curM;
+  if (state.histMonth < startM) state.histMonth = startM;
+  const ym = state.histMonth, [y, m] = ym.split('-').map(Number);
+  const first = `${ym}-01`, last = `${ym}-${pad(new Date(y, m, 0).getDate())}`;
+
+  // 習慣の切り替え
+  const tabs = state.habits.map(x => {
+    const xc = COLORS[x.color] || COLORS.blue;
+    return `<button class="hab-tab" data-hist="${x.id}" style="--c:${xc}" aria-pressed="${x.id === h.id}">${ic(x.icon)}${esc(x.name)}</button>`;
+  }).join('');
+
+  // まとめ
+  const total = [...m0.values()].filter(r => r.status === 'done').length;
+  const summary = `<div class="stats">
+    <div class="st"><span class="sl">今の連続</span><b class="tnum">${streak(h, today)}<small>日</small></b></div>
+    <div class="st"><span class="sl">最長の連続</span><b class="tnum">${bestStreak(h, today)}<small>日</small></b></div>
+    <div class="st"><span class="sl">達成した合計</span><b class="tnum">${total}<small>回</small></b></div>
+    <div class="st"><span class="sl">記録を始めた日</span><b style="font-size:16px">${fmtDate(start)}</b></div>
+  </div>`;
+
+  // 月のカレンダー（月曜始まり）
+  let cal = ['月','火','水','木','金','土','日'].map(w => `<span class="wh">${w}</span>`).join('');
+  cal += '<span></span>'.repeat((weekday(first) + 6) % 7);
+  for (let k = first; k <= last; k = addDays(k, 1)) {
+    const ds = calState(h, k, today), r = m0.get(k), d = Number(k.slice(8));
+    const memo = r && (r.note || r.amount != null);
+    const lbl = `${m}月${d}日、${STATE_LABEL[ds]}${memo ? '、メモあり' : ''}`;
+    const cls = `cd ${ds}${k === today ? ' today' : ''}${memo ? ' memo' : ''}`;
+    cal += (ds === 'future' || ds === 'before')
+      ? `<span class="${cls}" aria-label="${lbl}"><span class="dn">${d}</span><b></b></span>`
+      : `<button class="${cls}" data-day="${k}" aria-label="${lbl}"><span class="dn">${d}</span><b>${CAL_MARK[ds]}</b></button>`;
+  }
+  const legend = `<div class="legend">
+    <span class="lg"><i class="cd mini done">✓</i>達成</span><span class="lg"><i class="cd mini miss">×</i>未達成</span>
+    <span class="lg"><i class="cd mini rest">−</i>休息</span><span class="lg"><i class="cd mini off">·</i>予定なし</span>
+    <span class="lg"><i class="cd mini future"></i>未来</span><span class="lg">右上の点：量・メモあり</span></div>`;
+
+  // 曜日ごとの達成率
+  const wk = Array.from({length: 7}, () => ({ sched: 0, done: 0, rest: 0 }));
+  for (let k = start; k <= today; k = addDays(k, 1)) {
+    if (!isScheduled(h, k)) continue;
+    const st = m0.get(k)?.status;
+    if (k === today && !st) continue;
+    const w = wk[weekday(k)]; w.sched++;
+    if (st === 'done') w.done++; else if (st === 'rest') w.rest++;
+  }
+  const wrows = [1,2,3,4,5,6,0].map(d => {
+    const w = wk[d], den = w.sched - w.rest, pct = den ? Math.round(w.done / den * 100) : 0;
+    return `<div class="wr"><span class="wl">${WD[d]}</span><div class="bar"><i style="width:${pct}%"></i></div>
+      <span class="wv tnum">${den ? `${den}回中${w.done}回` : '予定なし'}</span><span class="wp tnum">${den ? pct + '%' : ''}</span></div>`;
+  }).join('');
+
+  // 直近1年のヒートマップ（52週）
+  const hmEnd = addDays(today, -((weekday(today) + 6) % 7));
+  const hmStart = addDays(hmEnd, -51 * 7);
+  let hm = '', months = '';
+  for (let col = 0; col < 52; col++) {
+    const mon = addDays(hmStart, col * 7), sun = parseKey(addDays(mon, 6));
+    if (sun.getDate() <= 7) months += `<span style="grid-column:${col + 1}">${sun.getMonth() + 1}月</span>`;
+    for (let i = 0; i < 7; i++) {
+      const k = addDays(mon, i);
+      hm += `<i class="hm ${calState(h, k, today)}${k === today ? ' today' : ''}"></i>`;
+    }
+  }
+  const ys = stats(h, hmStart, today, today);
+
+  $('#app').innerHTML = `${head}
+    <div class="hab-tabs">${tabs}</div>
+    ${summary}
+    <p class="sec">月のカレンダー</p>
+    <div class="box">
+      <div class="cal-head">
+        <button class="icon-btn" data-month="-1" aria-label="前の月" ${ym <= startM ? 'disabled' : ''}>${ic('chevron-left')}</button>
+        <div class="cal-title"><b class="tnum">${y}年${m}月</b><span class="muted tnum">${rateText(stats(h, first, last, today))}</span></div>
+        <button class="icon-btn" data-month="1" aria-label="次の月" ${ym >= curM ? 'disabled' : ''}>${ic('chevron-right')}</button>
+      </div>
+      <div class="cal">${cal}</div>
+      ${legend}
+    </div>
+    <p class="hint">日付をタップすると、その日の記録を見たり直したりできます</p>
+    <p class="sec">曜日ごとの達成率</p>
+    <div class="box">${wrows}<p class="muted" style="margin-top:8px">休息日は回数に入れていません</p></div>
+    <p class="sec">直近1年</p>
+    <div class="box">
+      <p class="muted tnum" style="margin:0 0 10px">${rateText(ys)}</p>
+      <div class="hm-wrap" aria-hidden="true">
+        <div class="hm-days"><span></span>${['月','','水','','金','','日'].map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="hm-scroll"><div class="hm-months">${months}</div><div class="hm-grid">${hm}</div></div>
+      </div>
+      <div class="legend">
+        <span class="lg"><i class="hm done"></i>達成</span><span class="lg"><i class="hm miss"></i>未達成</span>
+        <span class="lg"><i class="hm rest"></i>休息</span><span class="lg"><i class="hm off"></i>予定なし</span>
+      </div>
+    </div>
+    ${dataHTML()}`;
+}
+
+function dataHTML() {
+  const lb = lastBackup();
+  const arcs = state.archived.map(a => {
+    const ac = COLORS[a.color] || COLORS.blue;
+    return `<div class="arc"><div class="tile" style="--c:${ac};--cbg:${ac}26">${ic(a.icon)}</div>
+      <span class="name">${esc(a.name)}</span><button class="btn" data-unarchive="${a.id}">${ic('rotate-ccw')}元に戻す</button></div>`;
+  }).join('');
+  return `<p class="sec">データ</p>
+    <div class="box">
+      <p class="muted" style="margin:0">最後のバックアップ：${lb ? fmtDate(keyOf(new Date(lb))) : 'まだありません'}</p>
+      <div class="stack" style="margin-top:12px">
+        <button class="btn primary" id="export">${ic('download')}バックアップを書き出す</button>
+        <button class="btn" id="import">${ic('upload')}バックアップから復元</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <p class="muted" style="margin-top:10px">書き出したファイルは「ファイル」アプリの iCloud Drive などに保存してください。復元すると、今のデータはファイルの内容に置き換わります。</p>
+    </div>
+    <p class="sec">アーカイブした習慣</p>
+    ${arcs ? `<div class="list">${arcs}</div>` : '<p class="muted" style="margin:0 4px">ありません</p>'}`;
 }
 const popCheck = id => document.querySelector(`.card[data-id="${id}"] .check`)?.classList.add('pop');
 
@@ -331,6 +576,74 @@ function showToast(msg, undo) {
   t.classList.add('show');
   if (undo) t.querySelector('button').onclick = async () => { t.classList.remove('show'); await undo(); render(); };
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+}
+
+/* ===== バックアップ ===== */
+const lastBackup = () => Number(localStorage.getItem(LB_KEY)) || 0;
+
+function backupDue() {
+  let base = lastBackup();
+  if (!base) {
+    let first = Infinity;
+    for (const m of state.recs.values()) for (const r of m.values()) first = Math.min(first, r.createdAt || Infinity);
+    if (first === Infinity) return 0;
+    base = first;
+  }
+  const days = Math.floor((Date.now() - base) / 864e5);
+  return days >= BACKUP_REMIND_DAYS ? days : 0;
+}
+
+function downloadFile(file) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+async function exportBackup() {
+  // 共有画面を確実に開くため、メモリ上のデータからすぐにファイルを作る
+  const records = [];
+  for (const m of state.recs.values()) records.push(...m.values());
+  const data = { app: 'tsuzukeru', format: 1, exportedAt: new Date().toISOString(),
+                 habits: [...state.habits, ...state.archived], records };
+  const file = new File([JSON.stringify(data)], `tsuzukeru-backup-${logicalToday()}.json`, { type: 'application/json' });
+  const done = () => {
+    localStorage.setItem(LB_KEY, String(Date.now())); render();
+    showToast(`習慣${data.habits.length}件・記録${records.length}件を書き出しました`);
+  };
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); done(); }
+    catch (e) { if (e?.name !== 'AbortError') { downloadFile(file); done(); } }
+  } else { downloadFile(file); done(); }
+}
+
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { showToast('ファイルを読み込めませんでした'); return; }
+  const ok = data && data.app === 'tsuzukeru' && Array.isArray(data.habits) && Array.isArray(data.records)
+    && data.habits.every(h => h && h.id && h.name && Array.isArray(h.schedules) && h.schedules.length)
+    && data.records.every(r => r && r.id && r.habitId && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && ['done','rest'].includes(r.status));
+  if (!ok) { showToast('「つづける」のバックアップファイルではないようです'); return; }
+  const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('ja-JP') : '日時不明';
+  if (!confirm(`${when} のバックアップ（習慣${data.habits.length}件・記録${data.records.length}件）で、今のデータを置き換えます。\n今のデータは消えます。よろしいですか？`)) return;
+  try {
+    await db.transaction('rw', db.habits, db.records, async () => {
+      await db.habits.clear(); await db.records.clear();
+      await db.habits.bulkPut(data.habits); await db.records.bulkPut(data.records);
+    });
+  } catch {
+    showToast('復元できませんでした（今のデータはそのままです）'); return;
+  }
+  await load(); state.histId = null; state.histMonth = null; render();
+  showToast('バックアップから復元しました');
+}
+
+async function unarchive(id) {
+  const h = state.archived.find(x => x.id === id); if (!h) return;
+  const { archivedAt, ...rest } = h;
+  rest.order = Math.max(0, ...state.habits.map(x => x.order || 0)) + 1;
+  await db.habits.put(rest); await load(); render();
+  showToast(`${h.name}を元に戻しました`);
 }
 
 /* ===== 完了処理 ===== */
@@ -377,12 +690,13 @@ function openSheet(html, bind) {
   bind($('#panel'));
 }
 
-function openRecordSheet(id) {
+function openRecordSheet(id, date) {
   const h = findHabit(id); if (!h) return;
-  const today = logicalToday(), r = recsOf(h.id).get(today);
+  const today = logicalToday(); date = date || today;
+  const isToday = date === today, r = recsOf(h.id).get(date);
   const status = r?.status === 'done' ? ' ・ 完了済み' : r?.status === 'rest' ? ' ・ 休息日' : '';
   openSheet(`
-    <h2>${esc(h.name)}</h2><p class="muted">${fmtDate(today)}${status}</p>
+    <h2>${esc(h.name)}</h2><p class="muted">${fmtDate(date)}${status}${isToday ? '' : ' ・ 過去の記録'}</p>
     ${h.unit ? `<label class="f" for="amt">量（${esc(h.unit)}）</label><input id="amt" type="number" inputmode="decimal" min="0" value="${r?.amount ?? ''}" placeholder="例：30">` : ''}
     <label class="f" for="note">メモ</label><textarea id="note" rows="3" placeholder="ひとことメモ">${esc(r?.note || '')}</textarea>
     <div class="stack">
@@ -397,14 +711,19 @@ function openRecordSheet(id) {
       const a = p.querySelector('#amt')?.value;
       return { amount: a ? Number(a) : undefined, note: p.querySelector('#note').value.trim() || undefined };
     };
-    p.querySelector('#saveDone').onclick = async () => { closeSheet(); await complete(h, vals(), `${h.name} を記録しました`); };
+    p.querySelector('#saveDone').onclick = async () => {
+      closeSheet();
+      if (isToday) { await complete(h, vals(), `${h.name} を記録しました`); return; }
+      const prev = await setRecord(h, date, { status: 'done', ...vals() }); render();
+      showToast(`${fmtDate(date)}を記録しました`, () => restore(h, date, prev));
+    };
     p.querySelector('#rest').onclick = async () => {
-      const prev = await setRecord(h, today, { status: 'rest', ...vals() }); closeSheet(); render();
-      showToast('休息日にしました（連続は途切れません）', () => restore(h, today, prev));
+      const prev = await setRecord(h, date, { status: 'rest', ...vals() }); closeSheet(); render();
+      showToast('休息日にしました（連続は途切れません）', () => restore(h, date, prev));
     };
     p.querySelector('#clear')?.addEventListener('click', async () => {
-      const prev = await setRecord(h, today, null); closeSheet(); render();
-      showToast('今日の記録を消しました', () => restore(h, today, prev));
+      const prev = await setRecord(h, date, null); closeSheet(); render();
+      showToast(isToday ? '今日の記録を消しました' : `${fmtDate(date)}の記録を消しました`, () => restore(h, date, prev));
     });
     p.querySelector('#edit').onclick = () => openHabitSheet(h);
   });
@@ -438,18 +757,15 @@ function openHabitSheet(h) {
     let shownIcon = f.icon;
     const sync = () => {
       const c = COLORS[f.color] || COLORS.blue, vars = `--c:${c};--cbg:${c}26`;
-      // プレビュー
       const pv = p.querySelector('#pv');
       pv.style.cssText = vars;
       if (shownIcon !== f.icon) { pv.innerHTML = ic(f.icon); shownIcon = f.icon; icons(); }
       const pvName = p.querySelector('#pvName');
       pvName.textContent = f.name.trim() || '名前を入力してください';
       pvName.classList.toggle('empty', !f.name.trim());
-      // アイコンと色
       p.querySelector('#icons').style.cssText = vars;
       p.querySelectorAll('#icons button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.icon));
       p.querySelectorAll('#colors button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.color));
-      // 予定
       p.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.mode));
       p.querySelector('#days').hidden = f.mode !== 'custom';
       p.querySelectorAll('#days button').forEach(b => b.setAttribute('aria-pressed', f.days.includes(+b.dataset.v)));
@@ -516,8 +832,25 @@ app.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); openRecordSheet(card.dataset.id); }
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(card.dataset.id); }
 });
-app.addEventListener('click', e => { if (e.target.closest('#add')) openHabitSheet(null); });
-document.querySelectorAll('nav [data-soon]').forEach(b => b.onclick = () => showToast(`${b.dataset.soon}画面は次のステップで作ります`));
+app.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#add')) return openHabitSheet(null);
+  const day = t.closest('[data-day]'); if (day) return openRecordSheet(state.histId, day.dataset.day);
+  const hb = t.closest('[data-hist]'); if (hb) { state.histId = hb.dataset.hist; return render(); }
+  const mo = t.closest('[data-month]'); if (mo && !mo.disabled) { state.histMonth = shiftMonth(state.histMonth, +mo.dataset.month); return render(); }
+  if (t.closest('#export') || t.closest('#backupNow')) return exportBackup();
+  if (t.closest('#import')) return $('#importFile')?.click();
+  const ua = t.closest('[data-unarchive]'); if (ua) return unarchive(ua.dataset.unarchive);
+});
+app.addEventListener('change', e => {
+  if (e.target.id !== 'importFile') return;
+  const file = e.target.files[0]; e.target.value = '';
+  if (file) importBackup(file);
+});
+document.querySelectorAll('nav [data-view]').forEach(b => b.onclick = () => {
+  if (state.view === b.dataset.view) return;
+  state.view = b.dataset.view; closeSheet(); render(); window.scrollTo(0, 0);
+});
 
 /* ===== 起動 ===== */
 (async () => {
@@ -529,7 +862,7 @@ document.querySelectorAll('nav [data-soon]').forEach(b => b.onclick = () => show
       { id: uid(), name: '読書', icon: 'book-open', color: 'green', unit: 'ページ', schedules: [{ from: today, days: [0,1,2,3,4,5,6] }], createdAt: now, order: 2 },
     ]);
   }
-  await load(); render(); icons();
+  await load(); render();
   navigator.storage?.persisted?.().then(p => { if (!p) navigator.storage.persist?.(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });

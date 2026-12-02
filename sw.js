@@ -1,4 +1,4 @@
-const CACHE = 'tsuzukeru-v5';
+const CACHE = 'tsuzukeru-v6';
 const CORE = ['./', './index.html', './manifest.json'];
 const OPTIONAL = [
   'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js',
