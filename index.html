@@ -20,6 +20,7 @@
   --bg:#0F1115;--surface:#181B21;--surface-2:#22262E;--border:#2C313A;
   --text:#ECEEF2;--text-muted:#9AA3AF;
   --primary:#60A5FA;--success:#34D399;--danger:#F87171;--rest:#64748B;
+  --sat:#93C5FD;--sun:#FCA5A5;
 }
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--bg);color:var(--text)}
@@ -123,12 +124,16 @@ header{padding:8px 0 16px}
 .cd.mini{display:grid;place-items:center;min-height:0;width:18px;height:18px;border-radius:5px;font-size:12px;font-weight:800;font-style:normal}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;color:var(--text-muted)}
 .lg{display:flex;align-items:center;gap:5px}
-.wr{display:grid;grid-template-columns:18px 1fr auto 38px;align-items:center;gap:10px;min-height:30px;font-size:13px}
-.wl{font-weight:600}
-.bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--success);border-radius:inherit}
-.wv{color:var(--text-muted)}
-.wp{text-align:right;font-weight:700}
+.hol-list{margin-top:10px;font-size:12px;color:var(--text-muted);line-height:1.7}
+.wtable{width:100%;border-collapse:collapse;font-size:14px}
+.wtable th,.wtable td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:right}
+.wtable th:first-child,.wtable td:first-child{text-align:left}
+.wtable thead th{font-size:12px;color:var(--text-muted);font-weight:600;padding-top:0}
+.wtable tbody th{font-weight:700}
+.wtable .pct{font-size:17px;font-weight:700}
+.wtable .cnt{color:var(--text-muted)}
+.wtable .none{color:var(--text-muted);font-weight:400}
+.wtable tfoot th,.wtable tfoot td{border-bottom:0;border-top:2px solid var(--border)}
 .hm-wrap{display:flex;gap:6px}
 .hm-days{display:grid;grid-template-rows:14px repeat(7,11px);row-gap:3px;font-size:9px;line-height:11px;color:var(--text-muted);flex:none}
 .hm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;min-width:0}
@@ -146,6 +151,17 @@ header{padding:8px 0 16px}
 .arc{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
 .arc .name{flex:1;min-width:0}
 .arc .btn{width:auto;padding:0 14px;flex:none}
+
+/* 土日・祝日（土＝青、日・祝＝赤） */
+.is-sat{color:var(--sat)!important}
+.is-sun{color:var(--sun)!important}
+.hol{color:var(--sun);font-weight:600}
+.d.k-sat{color:var(--sat)}
+.d.k-sun{color:var(--sun)}
+.cd.k-sat .dn{color:var(--sat);font-weight:700}
+.cd.k-sun .dn{color:var(--sun);font-weight:700}
+.cd.done.k-sat .dn{color:#1E3A8A}
+.cd.done.k-sun .dn{color:#991B1B}
 
 /* タブバー */
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;z-index:10;
@@ -288,6 +304,39 @@ const logicalToday = () => keyOf(new Date(Date.now() - DAY_START_HOUR*3600e3));
 const fmtDate = k => { const d = parseKey(k); return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`; };
 const shiftMonth = (ym, n) => { const [y,m] = ym.split('-').map(Number); const d = new Date(y, m-1+n, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
 
+/* ===== 祝日（祝日法のルールで計算。2020年以降に対応） ===== */
+const holidayCache = new Map();
+function holidaysOf(y) {
+  if (holidayCache.has(y)) return holidayCache.get(y);
+  const base = new Map();
+  const set = (m, d, name) => base.set(`${y}-${pad(m)}-${pad(d)}`, name);
+  const nthMon = (m, n) => 1 + (8 - new Date(y, m-1, 1).getDay()) % 7 + 7 * (n - 1);
+  const t = y - 1980, q = Math.floor(t / 4);
+  set(1, 1, '元日'); set(1, nthMon(1, 2), '成人の日'); set(2, 11, '建国記念の日'); set(2, 23, '天皇誕生日');
+  set(3, Math.floor(20.8431 + 0.242194 * t - q), '春分の日'); set(4, 29, '昭和の日');
+  set(5, 3, '憲法記念日'); set(5, 4, 'みどりの日'); set(5, 5, 'こどもの日');
+  set(7, nthMon(7, 3), '海の日'); set(8, 11, '山の日'); set(9, nthMon(9, 3), '敬老の日');
+  set(9, Math.floor(23.2488 + 0.242194 * t - q), '秋分の日');
+  set(10, nthMon(10, 2), 'スポーツの日'); set(11, 3, '文化の日'); set(11, 23, '勤労感謝の日');
+  const all = new Map(base);
+  for (const k of base.keys()) {
+    // 振替休日：祝日が日曜なら、その後の最も近い「祝日でない日」
+    if (weekday(k) === 0) { let n = addDays(k, 1); while (base.has(n)) n = addDays(n, 1); if (!all.has(n)) all.set(n, '振替休日'); }
+    // 国民の休日：前後を祝日に挟まれた日
+    const mid = addDays(k, 1);
+    if (!base.has(mid) && base.has(addDays(k, 2)) && !all.has(mid)) all.set(mid, '国民の休日');
+  }
+  holidayCache.set(y, all);
+  return all;
+}
+const holidayName = k => holidaysOf(Number(k.slice(0, 4))).get(k) || '';
+const dayKind = k => (holidayName(k) || weekday(k) === 0) ? 'sun' : weekday(k) === 6 ? 'sat' : '';
+const kc = (k, p) => { const x = dayKind(k); return x ? ` ${p}${x}` : ''; };
+const dateHTML = k => {
+  const d = parseKey(k), x = dayKind(k);
+  return `${d.getMonth()+1}月${d.getDate()}日<span${x ? ` class="is-${x}"` : ''}>（${WD[d.getDay()]}）</span>`;
+};
+
 /* ===== 状態 ===== */
 const state = { habits: [], archived: [], recs: new Map(), view: 'today', histId: null, histMonth: null };
 const recsOf = id => state.recs.get(id) || new Map();
@@ -397,7 +446,7 @@ function cardHTML(h, today, scheduled) {
   const c = COLORS[h.color] || COLORS.blue;
   const week = Array.from({length: 7}, (_, i) => addDays(today, i - 6)).map(k => {
     const ds = dayState(h, k, today);
-    return `<span class="d ${ds}${k === today ? ' today' : ''}"><b>${MARK[ds]}</b>${WD[weekday(k)]}</span>`;
+    return `<span class="d ${ds}${k === today ? ' today' : ''}${kc(k, 'k-')}"><b>${MARK[ds]}</b>${WD[weekday(k)]}</span>`;
   }).join('');
   const det = [r?.amount != null ? `${r.amount}${h.unit || ''}` : '', r?.note || ''].filter(Boolean).join(' / ');
   const meta = scheduled ? `${ic('flame')}<span class="tnum">連続 ${streak(h, today)}日</span>` : '<span>今日は予定なし</span>';
@@ -420,13 +469,14 @@ function renderToday() {
   const fin = sched.filter(h => ['done','rest'].includes(recsOf(h.id).get(today)?.status)).length;
   const complete = sched.length > 0 && fin === sched.length;
   const [emoji, label] = SEASON[parseKey(today).getMonth() + 1];
+  const hol = holidayName(today);
   const due = backupDue();
   const notice = due ? `<div class="notice">${ic('download')}<span>${lastBackup() ? `最後のバックアップから${due}日たちました` : 'まだバックアップしていません'}</span><button id="backupNow">書き出す</button></div>` : '';
 
   $('#app').innerHTML = `
     <header>
-      <h1 class="date">${fmtDate(today)}<span class="season" role="img" aria-label="${label}" title="${label}">${emoji}</span></h1>
-      <p class="sub tnum">${sched.length ? `予定 ${sched.length}件中 ${fin}件 完了` : '今日の予定はありません'}</p>
+      <h1 class="date"><span>${dateHTML(today)}</span><span class="season" role="img" aria-label="${label}" title="${label}">${emoji}</span></h1>
+      <p class="sub tnum">${hol ? `<span class="hol">${hol}</span> ・ ` : ''}${sched.length ? `予定 ${sched.length}件中 ${fin}件 完了` : '今日の予定はありません'}</p>
       ${sched.length ? `<div class="progress"><i style="width:${fin / sched.length * 100}%"></i></div>` : ''}
     </header>
     ${notice}
@@ -466,17 +516,19 @@ function renderHistory() {
     <div class="st"><span class="sl">今の連続</span><b class="tnum">${streak(h, today)}<small>日</small></b></div>
     <div class="st"><span class="sl">最長の連続</span><b class="tnum">${bestStreak(h, today)}<small>日</small></b></div>
     <div class="st"><span class="sl">達成した合計</span><b class="tnum">${total}<small>回</small></b></div>
-    <div class="st"><span class="sl">記録を始めた日</span><b style="font-size:16px">${fmtDate(start)}</b></div>
+    <div class="st"><span class="sl">記録を始めた日</span><b style="font-size:16px">${dateHTML(start)}</b></div>
   </div>`;
 
   // 月のカレンダー（月曜始まり）
-  let cal = ['月','火','水','木','金','土','日'].map(w => `<span class="wh">${w}</span>`).join('');
+  let cal = ['月','火','水','木','金','土','日'].map((w, i) => `<span class="wh${i === 5 ? ' is-sat' : i === 6 ? ' is-sun' : ''}">${w}</span>`).join('');
   cal += '<span></span>'.repeat((weekday(first) + 6) % 7);
+  const hols = [];
   for (let k = first; k <= last; k = addDays(k, 1)) {
-    const ds = calState(h, k, today), r = m0.get(k), d = Number(k.slice(8));
+    const ds = calState(h, k, today), r = m0.get(k), d = Number(k.slice(8)), hn = holidayName(k);
+    if (hn) hols.push(`${d}日 ${hn}`);
     const memo = r && (r.note || r.amount != null);
-    const lbl = `${m}月${d}日、${STATE_LABEL[ds]}${memo ? '、メモあり' : ''}`;
-    const cls = `cd ${ds}${k === today ? ' today' : ''}${memo ? ' memo' : ''}`;
+    const lbl = `${m}月${d}日${hn ? `（${hn}）` : ''}、${STATE_LABEL[ds]}${memo ? '、メモあり' : ''}`;
+    const cls = `cd ${ds}${k === today ? ' today' : ''}${memo ? ' memo' : ''}${kc(k, 'k-')}`;
     cal += (ds === 'future' || ds === 'before')
       ? `<span class="${cls}" aria-label="${lbl}"><span class="dn">${d}</span><b></b></span>`
       : `<button class="${cls}" data-day="${k}" aria-label="${lbl}"><span class="dn">${d}</span><b>${CAL_MARK[ds]}</b></button>`;
@@ -484,9 +536,11 @@ function renderHistory() {
   const legend = `<div class="legend">
     <span class="lg"><i class="cd mini done">✓</i>達成</span><span class="lg"><i class="cd mini miss">×</i>未達成</span>
     <span class="lg"><i class="cd mini rest">−</i>休息</span><span class="lg"><i class="cd mini off">·</i>予定なし</span>
-    <span class="lg"><i class="cd mini future"></i>未来</span><span class="lg">右上の点：量・メモあり</span></div>`;
+    <span class="lg"><i class="cd mini future"></i>未来</span><span class="lg">右上の点：量・メモあり</span>
+    <span class="lg">日付の色：<span class="is-sat">土曜</span>／<span class="is-sun">日曜・祝日</span></span></div>`;
+  const holList = hols.length ? `<p class="hol-list"><span class="hol">祝日</span>：${hols.join('、')}</p>` : '';
 
-  // 曜日ごとの達成率
+  // 曜日ごとの達成率（表）
   const wk = Array.from({length: 7}, () => ({ sched: 0, done: 0, rest: 0 }));
   for (let k = start; k <= today; k = addDays(k, 1)) {
     if (!isScheduled(h, k)) continue;
@@ -495,11 +549,20 @@ function renderHistory() {
     const w = wk[weekday(k)]; w.sched++;
     if (st === 'done') w.done++; else if (st === 'rest') w.rest++;
   }
+  let tDen = 0, tDone = 0;
   const wrows = [1,2,3,4,5,6,0].map(d => {
-    const w = wk[d], den = w.sched - w.rest, pct = den ? Math.round(w.done / den * 100) : 0;
-    return `<div class="wr"><span class="wl">${WD[d]}</span><div class="bar"><i style="width:${pct}%"></i></div>
-      <span class="wv tnum">${den ? `${den}回中${w.done}回` : '予定なし'}</span><span class="wp tnum">${den ? pct + '%' : ''}</span></div>`;
+    const w = wk[d], den = w.sched - w.rest;
+    tDen += den; tDone += w.done;
+    const cls = d === 6 ? ' class="is-sat"' : d === 0 ? ' class="is-sun"' : '';
+    return den
+      ? `<tr><th scope="row"${cls}>${WD[d]}</th><td class="pct tnum">${Math.round(w.done / den * 100)}%</td><td class="cnt tnum">${den}回中${w.done}回</td></tr>`
+      : `<tr><th scope="row"${cls}>${WD[d]}</th><td class="pct none">—</td><td class="cnt">予定なし</td></tr>`;
   }).join('');
+  const wtable = `<table class="wtable">
+    <thead><tr><th scope="col">曜日</th><th scope="col">達成率</th><th scope="col">達成 / 予定</th></tr></thead>
+    <tbody>${wrows}</tbody>
+    <tfoot><tr><th scope="row">合計</th><td class="pct tnum">${tDen ? Math.round(tDone / tDen * 100) + '%' : '—'}</td><td class="cnt tnum">${tDen ? `${tDen}回中${tDone}回` : '予定なし'}</td></tr></tfoot>
+  </table>`;
 
   // 直近1年のヒートマップ（52週）
   const hmEnd = addDays(today, -((weekday(today) + 6) % 7));
@@ -514,6 +577,7 @@ function renderHistory() {
     }
   }
   const ys = stats(h, hmStart, today, today);
+  const hmDays = ['月','','水','','金','土','日'].map((x, i) => `<span${i === 5 ? ' class="is-sat"' : i === 6 ? ' class="is-sun"' : ''}>${x}</span>`).join('');
 
   $('#app').innerHTML = `${head}
     <div class="hab-tabs">${tabs}</div>
@@ -526,16 +590,17 @@ function renderHistory() {
         <button class="icon-btn" data-month="1" aria-label="次の月" ${ym >= curM ? 'disabled' : ''}>${ic('chevron-right')}</button>
       </div>
       <div class="cal">${cal}</div>
+      ${holList}
       ${legend}
     </div>
     <p class="hint">日付をタップすると、その日の記録を見たり直したりできます</p>
     <p class="sec">曜日ごとの達成率</p>
-    <div class="box">${wrows}<p class="muted" style="margin-top:8px">休息日は回数に入れていません</p></div>
+    <div class="box">${wtable}<p class="muted" style="margin-top:8px">休息日は回数に入れていません</p></div>
     <p class="sec">直近1年</p>
     <div class="box">
       <p class="muted tnum" style="margin:0 0 10px">${rateText(ys)}</p>
       <div class="hm-wrap" aria-hidden="true">
-        <div class="hm-days"><span></span>${['月','','水','','金','','日'].map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="hm-days"><span></span>${hmDays}</div>
         <div class="hm-scroll"><div class="hm-months">${months}</div><div class="hm-grid">${hm}</div></div>
       </div>
       <div class="legend">
@@ -570,12 +635,12 @@ const popCheck = id => document.querySelector(`.card[data-id="${id}"] .check`)?.
 
 /* ===== トースト ===== */
 let toastTimer;
-function showToast(msg, undo) {
+function showToast(msg, undo, ms = 5000) {
   const t = $('#toast');
   t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>取り消す</button>' : ''}`;
   t.classList.add('show');
-  if (undo) t.querySelector('button').onclick = async () => { t.classList.remove('show'); await undo(); render(); };
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+  if (undo) t.querySelector('button').onclick = async () => { t.classList.remove('show'); clearTimeout(toastTimer); await undo(); render(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 /* ===== バックアップ ===== */
@@ -643,7 +708,8 @@ async function unarchive(id) {
   const { archivedAt, ...rest } = h;
   rest.order = Math.max(0, ...state.habits.map(x => x.order || 0)) + 1;
   await db.habits.put(rest); await load(); render();
-  showToast(`${h.name}を元に戻しました`);
+  // 誤操作に備えて、8秒間「取り消す」でアーカイブに戻せる
+  showToast(`${h.name}を元に戻しました`, async () => { await db.habits.put(h); await load(); }, 8000);
 }
 
 /* ===== 完了処理 ===== */
@@ -693,10 +759,10 @@ function openSheet(html, bind) {
 function openRecordSheet(id, date) {
   const h = findHabit(id); if (!h) return;
   const today = logicalToday(); date = date || today;
-  const isToday = date === today, r = recsOf(h.id).get(date);
+  const isToday = date === today, r = recsOf(h.id).get(date), hol = holidayName(date);
   const status = r?.status === 'done' ? ' ・ 完了済み' : r?.status === 'rest' ? ' ・ 休息日' : '';
   openSheet(`
-    <h2>${esc(h.name)}</h2><p class="muted">${fmtDate(date)}${status}${isToday ? '' : ' ・ 過去の記録'}</p>
+    <h2>${esc(h.name)}</h2><p class="muted">${dateHTML(date)}${hol ? ` <span class="hol">${hol}</span>` : ''}${status}${isToday ? '' : ' ・ 過去の記録'}</p>
     ${h.unit ? `<label class="f" for="amt">量（${esc(h.unit)}）</label><input id="amt" type="number" inputmode="decimal" min="0" value="${r?.amount ?? ''}" placeholder="例：30">` : ''}
     <label class="f" for="note">メモ</label><textarea id="note" rows="3" placeholder="ひとことメモ">${esc(r?.note || '')}</textarea>
     <div class="stack">
