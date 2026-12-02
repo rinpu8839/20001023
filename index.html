@@ -128,11 +128,39 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline
 .chip{min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center}
 .chip svg{width:20px;height:20px}
 .chip[aria-pressed="true"]{border-color:var(--primary);background:rgba(96,165,250,.16);color:var(--primary)}
-.swatch{width:40px;height:40px;border-radius:50%;background:var(--c)}
-.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--text)}
+
+/* 習慣シート：プレビュー */
+.preview{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;background:var(--bg);
+  border:1px solid var(--border);border-radius:16px;min-width:0}
+.preview .name{flex:1;min-width:0}
+.preview .name.empty{color:var(--text-muted);font-weight:400}
+
+/* 習慣シート：アイコン（選んだものだけ選んだ色になる） */
+.chips.tint .chip{color:var(--text-muted);border-width:2px}
+.chips.tint .chip[aria-pressed="true"]{color:var(--c);background:var(--cbg);border-color:var(--c)}
+
+/* 習慣シート：色（選んだ色は白い太フチ＋✓） */
+.swatch{width:48px;height:48px;border-radius:50%;padding:3px;border:3px solid transparent;
+  background:var(--c) content-box;display:grid;place-items:center;color:#0B1220;transition:border-color .15s}
+.swatch svg{width:22px;height:22px;opacity:0;stroke-width:3}
+.swatch[aria-pressed="true"]{border-color:var(--text)}
+.swatch[aria-pressed="true"] svg{opacity:1}
+
+/* 習慣シート：予定の切り替え */
 .seg{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:3px}
-.seg button{flex:1;min-height:40px;border-radius:9px;font-size:14px;color:var(--text-muted)}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);font-weight:600}
+.seg button{flex:1;min-height:44px;border-radius:9px;font-size:14px;color:var(--text-muted)}
+.seg button[aria-pressed="true"]{background:var(--primary);color:#0B1220;font-weight:700}
+
+/* 習慣シート：曜日（選んだ曜日は塗りつぶし＋✓、選んでいない曜日は点線） */
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#days[hidden]{display:none}
+#days .chip{min-width:0;padding:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:transparent;border:2px dashed var(--border);color:var(--text-muted);font-size:15px}
+#days .chip::before{content:"";display:block;height:14px;font-size:13px;line-height:14px;font-weight:800}
+#days .chip[aria-pressed="true"]{background:var(--primary);border:2px solid var(--primary);color:#0B1220;font-weight:700}
+#days .chip[aria-pressed="true"]::before{content:"✓"}
+.days-sum{margin-top:8px;font-size:13px;color:var(--text)}
+.days-sum.warn{color:var(--danger)}
 
 /* 節目の演出 */
 .cel{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.5);
@@ -168,6 +196,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline
 const DAY_START_HOUR = 3;                 // 1日の区切り（午前3時）
 const MILESTONES = [7, 14, 30, 50, 100];  // 演出が出る連続日数
 const COLORS = {blue:'#60A5FA', green:'#34D399', amber:'#FBBF24', pink:'#F472B6', purple:'#A78BFA', cyan:'#22D3EE'};
+const COLOR_NAMES = {blue:'青', green:'緑', amber:'黄', pink:'ピンク', purple:'紫', cyan:'水色'};
 const ICONS = ['dumbbell','book-open','footprints','brain','pen-line','music','droplet','moon','bike','languages','sparkles','heart'];
 // Lucide v1 で名前が変わったアイコンの読み替え（保存データはそのまま）
 const ICON_FIX = {'bike':'person-cycling', 'music':'eighth-notes', 'trash-2':'trash'};
@@ -388,14 +417,16 @@ function openHabitSheet(h) {
               days: days0, mode: initMode(days0) };
   openSheet(`
     <h2>${isNew ? '習慣を追加' : '習慣を編集'}</h2>
+    <div class="preview" aria-hidden="true"><div class="tile" id="pv">${ic(f.icon)}</div><div class="name" id="pvName"></div></div>
     <label class="f" for="hn">名前</label><input id="hn" maxlength="20" placeholder="例：読書" value="${esc(f.name)}">
     <label class="f">アイコン</label>
-    <div class="chips" id="icons">${ICONS.map(n => `<button class="chip" data-v="${n}" aria-label="${n}" aria-pressed="${n === f.icon}">${ic(n)}</button>`).join('')}</div>
+    <div class="chips tint" id="icons">${ICONS.map(n => `<button class="chip" data-v="${n}" aria-label="${n}" aria-pressed="false">${ic(n)}</button>`).join('')}</div>
     <label class="f">色</label>
-    <div class="chips" id="colors">${Object.entries(COLORS).map(([k, v]) => `<button class="swatch" data-v="${k}" style="--c:${v}" aria-label="${k}" aria-pressed="${k === f.color}"></button>`).join('')}</div>
+    <div class="chips" id="colors">${Object.entries(COLORS).map(([k, v]) => `<button class="swatch" data-v="${k}" style="--c:${v}" aria-label="${COLOR_NAMES[k]}" aria-pressed="false">${ic('check')}</button>`).join('')}</div>
     <label class="f">予定</label>
     <div class="seg" id="mode"><button data-v="all">毎日</button><button data-v="wk">平日</button><button data-v="custom">曜日を指定</button></div>
-    <div class="chips" id="days" style="margin-top:8px">${[1,2,3,4,5,6,0].map(d => `<button class="chip" data-v="${d}">${WD[d]}</button>`).join('')}</div>
+    <div class="chips" id="days" style="margin-top:8px">${[1,2,3,4,5,6,0].map(d => `<button class="chip" data-v="${d}" aria-label="${WD[d]}曜日">${WD[d]}</button>`).join('')}</div>
+    <p class="days-sum" id="daysSum" aria-live="polite"></p>
     <label class="f" for="unit">量の単位（任意）</label>
     <select id="unit"><option value="">記録しない</option>${['回','分','ページ','km'].map(u => `<option ${u === f.unit ? 'selected' : ''}>${u}</option>`).join('')}</select>
     ${isNew ? '' : '<p class="muted" style="margin-top:8px">予定の変更は今日から反映され、過去の連続記録には影響しません。</p>'}
@@ -404,15 +435,32 @@ function openHabitSheet(h) {
       ${isNew ? '' : `<button class="btn danger" id="archive">${ic('archive')}アーカイブ（記録は残ります）</button>`}
     </div>`, p => {
     const sorted = () => [...f.days].sort((a, b) => a - b);
+    let shownIcon = f.icon;
     const sync = () => {
+      const c = COLORS[f.color] || COLORS.blue, vars = `--c:${c};--cbg:${c}26`;
+      // プレビュー
+      const pv = p.querySelector('#pv');
+      pv.style.cssText = vars;
+      if (shownIcon !== f.icon) { pv.innerHTML = ic(f.icon); shownIcon = f.icon; icons(); }
+      const pvName = p.querySelector('#pvName');
+      pvName.textContent = f.name.trim() || '名前を入力してください';
+      pvName.classList.toggle('empty', !f.name.trim());
+      // アイコンと色
+      p.querySelector('#icons').style.cssText = vars;
+      p.querySelectorAll('#icons button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.icon));
+      p.querySelectorAll('#colors button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.color));
+      // 予定
       p.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.mode));
       p.querySelector('#days').hidden = f.mode !== 'custom';
       p.querySelectorAll('#days button').forEach(b => b.setAttribute('aria-pressed', f.days.includes(+b.dataset.v)));
-      p.querySelector('#save').disabled = !f.name.trim() || f.days.length === 0;
+      const sum = p.querySelector('#daysSum'), n = f.days.length;
+      sum.textContent = n === 0 ? '曜日を1つ以上選んでください'
+        : n === 7 ? '毎日（週7日）'
+        : `${[1,2,3,4,5,6,0].filter(d => f.days.includes(d)).map(d => WD[d]).join('・')}（週${n}日）`;
+      sum.classList.toggle('warn', n === 0);
+      p.querySelector('#save').disabled = !f.name.trim() || n === 0;
     };
-    const pick = (sel, key) => p.querySelectorAll(`${sel} button`).forEach(b => b.onclick = () => {
-      f[key] = b.dataset.v; p.querySelectorAll(`${sel} button`).forEach(x => x.setAttribute('aria-pressed', x === b));
-    });
+    const pick = (sel, key) => p.querySelectorAll(`${sel} button`).forEach(b => b.onclick = () => { f[key] = b.dataset.v; sync(); });
     pick('#icons', 'icon'); pick('#colors', 'color');
     p.querySelector('#hn').oninput = e => { f.name = e.target.value; sync(); };
     p.querySelector('#unit').onchange = e => f.unit = e.target.value;
@@ -490,4 +538,3 @@ document.querySelectorAll('nav [data-soon]').forEach(b => b.onclick = () => show
 </script>
 </body>
 </html>
-
